@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Tapa Negra — Gastrobar & Cocina de Autor · Albacete</title>
+<meta name="description" content="The Tapa Negra, gastrobar de cocina de autor en Albacete. Solete Guía Repsol. 9.2/10 en TheFork.">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- FontAwesome v6 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+:root{
+  --black: #070707;
+  --carbon: #111111;
+  --carbon-2: #171614;
+  --gold: #F5A623;
+  --amber: #FF6B00;
+  --bone: #EDE7DD;
+  --bone-dim: #9c968c;
+  --line: rgba(245,166,35,0.14);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html{
+  background:var(--black);
+  scroll-behavior:auto;
+}
+
+body{
+  background:var(--black);
+  color:var(--bone);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+  -webkit-font-smoothing:antialiased;
+}
+
+@media (max-width:900px), (hover:none){
+  body{cursor:auto;}
+  .cursor-dot,.cursor-ring{display:none !important;}
+}
+
+::selection{background:var(--gold);color:#111;}
+
+a{color:inherit;text-decoration:none;}
+
+img,svg{display:block;max-width:100%;}
+
+/* ================= CURSOR ================= */
+.cursor-dot,.cursor-ring{
+  position:fixed;
+  top:0;left:0;
+  pointer-events:none;
+  z-index:9999;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  will-change:transform;
+}
+.cursor-dot{
+  width:6px;height:6px;
+  background:var(--gold);
+  mix-blend-mode:normal;
+}
+.cursor-ring{
+  width:38px;height:38px;
+  border:1px solid rgba(245,166,35,0.55);
+  transition:width .35s ease, height .35s ease, border-color .35s ease, background .35s ease;
+}
+.cursor-ring.grow{
+  width:80px;height:80px;
+  background:rgba(245,166,35,0.08);
+  border-color:var(--amber);
+}
+.cursor-ring.grow-lg{
+  width:120px;height:120px;
+  background:rgba(255,107,0,0.1);
+  border-color:var(--amber);
+}
+
+/* ================= LAYOUT / NOISE ================= */
+.grain{
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:60;
+  opacity:0.035;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.vignette{
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:5;
+  background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.65) 100%);
+}
+
+section{
+  position:relative;
+  z-index:2;
+}
+
+.wrap{
+  max-width:1240px;
+  margin:0 auto;
+  padding:0 6vw;
+}
+
+.eyebrow{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.72rem;
+  letter-spacing:0.32em;
+  text-transform:uppercase;
+  color:var(--gold);
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:22px;
+}
+.eyebrow::before{
+  content:'';
+  width:34px;height:1px;
+  background:linear-gradient(90deg,var(--gold),transparent);
+}
+
+h1,h2,h3{
+  font-family:'Cinzel',serif;
+  font-weight:700;
+  letter-spacing:0.01em;
+  color:var(--bone);
+}
+
+.section-title{
+  font-size:clamp(2.2rem,5vw,4rem);
+  line-height:1.05;
+  margin-bottom:1.2rem;
+}
+.section-title em{
+  font-style:normal;
+  color:var(--gold);
+}
+
+.lede{
+  font-size:1.05rem;
+  line-height:1.75;
+  color:var(--bone-dim);
+  max-width:640px;
+  font-weight:300;
+}
+
+/* ================= NAV ================= */
+header{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:80;
+  padding:26px 6vw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  mix-blend-mode:normal;
+  transition:background .4s ease, padding .4s ease, backdrop-filter .4s ease;
+}
+header.scrolled{
+  background:rgba(7,7,7,0.72);
+  backdrop-filter:blur(14px);
+  padding:16px 6vw;
+  border-bottom:1px solid var(--line);
+}
+.logo{
+  font-family:'Cinzel',serif;
+  font-size:1.05rem;
+  font-weight:700;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo i{color:var(--gold);font-size:0.9rem;}
+
+nav.links{
+  display:flex;
+  gap:38px;
+  font-size:0.82rem;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+}
+nav.links a{
+  position:relative;
+  color:var(--bone-dim);
+  transition:color .3s ease;
+  padding:4px 0;
+}
+nav.links a::after{
+  content:'';
+  position:absolute;
+  left:0;bottom:0;
+  width:0%;height:1px;
+  background:var(--gold);
+  transition:width .35s ease;
+}
+nav.links a:hover{color:var(--bone);}
+nav.links a:hover::after{width:100%;}
+
+.nav-cta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid var(--gold);
+  padding:10px 22px;
+  border-radius:100px;
+  font-size:0.78rem;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--gold);
+  transition:background .35s ease, color .35s ease, box-shadow .35s ease;
+}
+.nav-cta:hover{
+  background:var(--gold);
+  color:#111;
+  box-shadow:0 0 30px rgba(245,166,35,0.45);
+}
+
+.burger{
+  display:none;
+  font-size:1.3rem;
+  color:var(--bone);
+}
+
+@media (max-width:880px){
+  nav.links{display:none;}
+  .nav-cta{display:none;}
+  .burger{display:block;}
+}
+
+/* ================= HERO ================= */
+.hero{
+  height:100svh;
+  min-height:560px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  overflow:hidden;
+}
+#hero-canvas{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  opacity:0.9;
+}
+.hero-inner{
+  position:relative;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding-top:60px;
+}
+.hero-tag{
+  font-size:0.78rem;
+  letter-spacing:0.4em;
+  text-transform:uppercase;
+  color:var(--bone-dim);
+  margin-bottom:26px;
+}
+.hero-tag span{color:var(--gold);}
+
+.hero-title{
+  font-family:'Cinzel',serif;
+  font-weight:800;
+  font-size:clamp(2.6rem,11vw,8.2rem);
+  line-height:0.92;
+  text-transform:uppercase;
+  letter-spacing:0.01em;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:0 0.25em;
+}
+.hero-title .word{
+  display:flex;
+  overflow:hidden;
+  margin:0 0.02em;
+}
+.hero-title .char{
+  display:inline-block;
+  transform:translateY(120%);
+  opacity:0;
+}
+.hero-title .accent{
+  background:linear-gradient(120deg,var(--gold),var(--amber) 60%,var(--gold));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero-sub{
+  margin-top:28px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:300;
+  font-size:clamp(0.95rem,1.4vw,1.15rem);
+  color:var(--bone-dim);
+  max-width:560px;
+  opacity:0;
+}
+
+.hero-badges{
+  margin-top:38px;
+  display:flex;
+  gap:28px;
+  flex-wrap:wrap;
+  justify-content:center;
+  opacity:0;
+}
+.badge{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:0.82rem;
+  letter-spacing:0.04em;
+  color:var(--bone);
+  border:1px solid var(--line);
+  padding:10px 18px;
+  border-radius:100px;
+  background:rgba(245,166,35,0.03);
+}
+.badge i{color:var(--gold);}
+
+.scroll-cue{
+  position:absolute;
+  bottom:38px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  font-size:0.68rem;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:var(--bone-dim);
+  opacity:0;
+}
+.scroll-line{
+  width:1px;height:46px;
+  background:linear-gradient(180deg,var(--gold),transparent);
+  position:relative;
+  overflow:hidden;
+}
+.scroll-line::after{
+  content:'';
+  position:absolute;
+  top:-100%;left:0;
+  width:100%;height:100%;
+  background:linear-gradient(180deg,transparent,var(--amber));
+  animation:scrollDrip 2.2s ease-in-out infinite;
+}
+@keyframes scrollDrip{
+  0%{top:-100%;}
+  100%{top:100%;}
+}
+
+/* ================= MARQUEE ================= */
+.marquee{
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:20px 0;
+  overflow:hidden;
+  white-space:nowrap;
+  background:var(--carbon);
+}
+.marquee-track{
+  display:inline-flex;
+  gap:60px;
+  animation:marqueeMove 26s linear infinite;
+}
+.marquee-track span{
+  font-family:'Cinzel',serif;
+  font-size:1.05rem;
+  letter-spacing:0.08em;
+  color:var(--bone-dim);
+  display:inline-flex;
+  align-items:center;
+  gap:60px;
+}
+.marquee-track span i{color:var(--gold);font-size:0.7rem;}
+@keyframes marqueeMove{
+  0%{transform:translateX(0);}
+  100%{transform:translateX(-50%);}
+}
+
+/* ================= SECTION GENERIC ================= */
+.panel{
+  padding:150px 0 130px;
+}
+.panel.tight{padding:110px 0;}
+
+.reveal-3d{
+  will-change:transform,opacity;
+}
+
+/* ================= ABOUT ================= */
+.about-grid{
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:70px;
+  align-items:center;
+}
+@media (max-width:900px){
+  .about-grid{grid-template-columns:1fr;gap:50px;}
+}
+.about-visual{
+  position:relative;
+  aspect-ratio:4/5;
+  border-radius:6px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(245,166,35,0.18), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(255,107,0,0.14), transparent 50%),
+    linear-gradient(160deg,#151310,#0a0a09 70%);
+}
+.about-visual::before{
+  content:'';
+  position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(245,166,35,0.05) 0px, rgba(245,166,35,0.05) 1px, transparent 1px, transparent 42px),
+    repeating-linear-gradient(90deg, rgba(245,166,35,0.05) 0px, rgba(245,166,35,0.05) 1px, transparent 1px, transparent 42px);
+}
+.about-visual .center-mark{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:14px;
+  text-align:center;
+  padding:20px;
+}
+.about-visual .center-mark i{
+  font-size:2.6rem;
+  color:var(--gold);
+}
+.about-visual .center-mark p{
+  font-family:'Cinzel',serif;
+  font-size:1rem;
+  letter-spacing:0.08em;
+  color:var(--bone);
+}
+
+.stat-row{
+  display:flex;
+  gap:36px;
+  margin-top:44px;
+  flex-wrap:wrap;
+}
+.stat{
+  border-left:1px solid var(--gold);
+  padding-left:16px;
+}
+.stat .num{
+  font-family:'Cinzel',serif;
+  font-size:2rem;
+  color:var(--gold);
+  display:block;
+}
+.stat .label{
+  font-size:0.75rem;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--bone-dim);
+}
+
+/* ================= MENU ================= */
+.menu-tabs{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  margin:50px 0 46px;
+}
+.tab-btn{
+  position:relative;
+  padding:13px 26px;
+  border-radius:100px;
+  border:1px solid var(--line);
+  background:var(--carbon);
+  color:var(--bone-dim);
+  font-size:0.82rem;
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:color .3s ease, border-color .3s ease, background .3s ease;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.tab-btn i{margin-right:8px;color:var(--gold);}
+.tab-btn:hover{color:var(--bone);border-color:var(--gold);}
+.tab-btn.active{
+  background:var(--gold);
+  color:#111;
+  border-color:var(--gold);
+  font-weight:600;
+}
+.tab-btn.active i{color:#111;}
+
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:26px;
+}
+
+.dish-card{
+  position:relative;
+  padding:30px 26px 26px;
+  border-radius:10px;
+  background:linear-gradient(160deg,#141210,#0c0b0a);
+  border:1px solid var(--line);
+  overflow:hidden;
+  transform-style:preserve-3d;
+  perspective:800px;
+}
+.dish-card::before{
+  content:'';
+  position:absolute;
+  inset:-1px;
+  border-radius:10px;
+  padding:1px;
+  background:conic-gradient(from var(--ang,0deg), transparent 0%, var(--gold) 8%, transparent 20%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:0;
+  transition:opacity .4s ease;
+  animation:rotateBorder 3.5s linear infinite;
+  animation-play-state:paused;
+  pointer-events:none;
+}
+@keyframes rotateBorder{
+  to{--ang:360deg;}
+}
+.dish-card:hover::before{
+  opacity:1;
+  animation-play-state:running;
+}
+.dish-card .shimmer{
+  position:absolute;
+  top:0;left:-150%;
+  width:60%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(245,166,35,0.09),transparent);
+  transform:skewX(-18deg);
+  pointer-events:none;
+  transition:left .8s ease;
+}
+.dish-card:hover .shimmer{left:150%;}
+
+.dish-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  margin-bottom:14px;
+}
+.dish-name{
+  font-family:'Cinzel',serif;
+  font-size:1.15rem;
+  color:var(--bone);
+  line-height:1.3;
+}
+.dish-price{
+  font-family:'Cinzel',serif;
+  font-size:1.05rem;
+  color:var(--gold);
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.dish-desc{
+  font-size:0.9rem;
+  color:var(--bone-dim);
+  line-height:1.6;
+  font-weight:300;
+}
+.dish-icon{
+  position:absolute;
+  bottom:20px;right:22px;
+  font-size:1.6rem;
+  color:rgba(245,166,35,0.14);
+  transition:color .4s ease, transform .4s ease;
+}
+.dish-card:hover .dish-icon{
+  color:rgba(245,166,35,0.4);
+  transform:scale(1.15) rotate(-8deg);
+}
+
+.menu-category{display:none;}
+.menu-category.active{display:grid;}
+
+/* ================= LOCATIONS ================= */
+.loc-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:26px;
+  margin-top:50px;
+}
+@media (max-width:800px){
+  .loc-grid{grid-template-columns:1fr;}
+}
+.loc-card{
+  padding:34px 30px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--carbon);
+  position:relative;
+  overflow:hidden;
+}
+.loc-card::after{
+  content:'';
+  position:absolute;
+  top:-60%;right:-30%;
+  width:220px;height:220px;
+  background:radial-gradient(circle, rgba(255,107,0,0.16), transparent 70%);
+  pointer-events:none;
+}
+.loc-card i.pin{
+  font-size:1.4rem;
+  color:var(--gold);
+  margin-bottom:18px;
+  display:block;
+}
+.loc-card h3{
+  font-size:1.25rem;
+  margin-bottom:10px;
+}
+.loc-card p{
+  color:var(--bone-dim);
+  font-size:0.92rem;
+  line-height:1.7;
+}
+.loc-card .addr{color:var(--bone);font-weight:500;}
+
+.hours-table{
+  margin-top:60px;
+  border-top:1px solid var(--line);
+}
+.hours-row{
+  display:flex;
+  justify-content:space-between;
+  padding:18px 0;
+  border-bottom:1px solid var(--line);
+  font-size:0.95rem;
+}
+.hours-row .day{
+  font-family:'Cinzel',serif;
+  color:var(--bone);
+  letter-spacing:0.04em;
+}
+.hours-row .time{color:var(--bone-dim);text-align:right;}
+
+/* ================= CONTACT / CTA ================= */
+.contact-panel{
+  position:relative;
+  padding:150px 0;
+  text-align:center;
+  overflow:hidden;
+  border-top:1px solid var(--line);
+  background:radial-gradient(ellipse at 50% 0%, rgba(255,107,0,0.08), transparent 60%);
+}
+.contact-panel h2{
+  font-size:clamp(2rem,4.6vw,3.6rem);
+  margin-bottom:20px;
+}
+.contact-panel .lede{margin:0 auto 50px;}
+
+.cta-row{
+  display:flex;
+  gap:26px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+.pulse-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding:19px 40px;
+  border-radius:100px;
+  font-size:0.9rem;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  font-weight:600;
+  cursor:pointer;
+  isolation:isolate;
+  overflow:visible;
+}
+.pulse-btn.primary{
+  background:var(--gold);
+  color:#0c0c0c;
+  border:none;
+}
+.pulse-btn.ghost{
+  background:transparent;
+  color:var(--bone);
+  border:1px solid var(--line);
+}
+.pulse-ring{
+  position:absolute;
+  inset:0;
+  border-radius:100px;
+  border:1px solid var(--gold);
+  animation:pulseOut 2.6s ease-out infinite;
+  z-index:-1;
+  pointer-events:none;
+}
+.pulse-ring:nth-child(2){animation-delay:0.65s;}
+.pulse-ring:nth-child(3){animation-delay:1.3s;}
+@keyframes pulseOut{
+  0%{transform:scale(1);opacity:0.6;}
+  100%{transform:scale(1.6);opacity:0;}
+}
+
+/* ================= FOOTER ================= */
+footer{
+  border-top:1px solid var(--line);
+  padding:60px 0 40px;
+}
+.footer-grid{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:24px;
+}
+.footer-logo{
+  font-family:'Cinzel',serif;
+  font-size:1rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--bone);
+}
+.footer-socials{
+  display:flex;
+  gap:18px;
+}
+.footer-socials a{
+  width:42px;height:42px;
+  border:1px solid var(--line);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--bone-dim);
+  transition:color .3s ease, border-color .3s ease, transform .3s ease;
+}
+.footer-socials a:hover{
+  color:var(--gold);
+  border-color:var(--gold);
+  transform:translateY(-3px);
+}
+.footer-note{
+  margin-top:36px;
+  font-size:0.75rem;
+  color:var(--bone-dim);
+  text-align:center;
+  letter-spacing:0.03em;
+}
+
+/* ================= FLOATING RESERVE BUTTON ================= */
+.floating-cta{
+  position:fixed;
+  right:28px;
+  bottom:28px;
+  z-index:70;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.fab{
+  position:relative;
+  width:60px;height:60px;
+  border-radius:50%;
+  background:var(--gold);
+  color:#0c0c0c;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.15rem;
+  isolation:isolate;
+  box-shadow:0 8px 26px rgba(245,166,35,0.35);
+}
+.fab.secondary{
+  background:var(--carbon);
+  color:var(--gold);
+  border:1px solid var(--gold);
+  width:50px;height:50px;
+  font-size:1rem;
+  align-self:flex-end;
+}
+.fab .pulse-ring{border-color:var(--gold);}
+
+@media (max-width:600px){
+  .floating-cta{right:18px;bottom:18px;}
+}
+
+/* utility for scroll reveal state */
+[data-reveal]{opacity:0;}
+
+.section-head{
+  max-width:720px;
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="vignette"></div>
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<!-- ===================== HEADER ===================== -->
+<header id="siteHeader">
+  <div class="logo"><i class="fa-solid fa-fire"></i> The Tapa Negra</div>
+  <nav class="links">
+    <a href="#historia" class="nav-link">Gastrobar</a>
+    <a href="#carta" class="nav-link">Carta</a>
+    <a href="#locales" class="nav-link">Locales</a>
+    <a href="#reservas" class="nav-link">Reservas</a>
+  </nav>
+  <a href="tel:967702497" class="nav-cta magnetic"><i class="fa-solid fa-phone"></i> 967 70 24 97</a>
+  <div class="burger"><i class="fa-solid fa-bars"></i></div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-inner">
+    <div class="hero-tag">Gastrobar &amp; <span>Cocina de Autor</span> — Albacete</div>
+    <h1 class="hero-title" id="heroTitle">
+      <span class="word">THE</span>
+      <span class="word accent-word">TAPA</span>
+      <span class="word accent-word">NEGRA</span>
+    </h1>
+    <p class="hero-sub" id="heroSub">Brasa, producto de mercado y técnica de autor en el corazón de Albacete. Una cocina que juega con la tradición manchega y la desborda.</p>
+    <div class="hero-badges" id="heroBadges">
+      <div class="badge"><i class="fa-solid fa-sun"></i> Solete Guía Repsol</div>
+      <div class="badge"><i class="fa-solid fa-star"></i> 9.2/10 en TheFork</div>
+    </div>
+  </div>
+  <div class="scroll-cue" id="scrollCue">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ===================== MARQUEE ===================== -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span><i class="fa-solid fa-fire"></i> COCINA DE AUTOR <i class="fa-solid fa-fire"></i> PRODUCTO DE MERCADO <i class="fa-solid fa-fire"></i> BRASA MANCHEGA <i class="fa-solid fa-fire"></i> SOLETE REPSOL</span>
+    <span><i class="fa-solid fa-fire"></i> COCINA DE AUTOR <i class="fa-solid fa-fire"></i> PRODUCTO DE MERCADO <i class="fa-solid fa-fire"></i> BRASA MANCHEGA <i class="fa-solid fa-fire"></i> SOLETE REPSOL</span>
+  </div>
+</div>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="panel" id="historia">
+  <div class="wrap about-grid">
+    <div data-reveal="left">
+      <div class="eyebrow">La casa</div>
+      <h2 class="section-title">Tradición manchega, <em>reinventada</em> a fuego lento.</h2>
+      <p class="lede">En The Tapa Negra cruzamos el recetario de siempre con técnica contemporánea: producto de mercado, fondos de largas cocciones y guiños de cocina viajera servidos en formato de tapa. Dos direcciones en Albacete, una misma obsesión por el sabor.</p>
+      <div class="stat-row">
+        <div class="stat">
+          <span class="num">9.2</span>
+          <span class="label">Nota en TheFork</span>
+        </div>
+        <div class="stat">
+          <span class="num">2</span>
+          <span class="label">Locales en Albacete</span>
+        </div>
+        <div class="stat">
+          <span class="num">★</span>
+          <span class="label">Solete Guía Repsol</span>
+        </div>
+      </div>
+    </div>
+    <div data-reveal="right">
+      <div class="about-visual">
+        <div class="center-mark">
+          <i class="fa-solid fa-mortar-pestle"></i>
+          <p>Cocina en directo,<br>brasa &amp; producto local</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CARTA ===================== -->
+<section class="panel tight" id="carta">
+  <div class="wrap">
+    <div class="section-head" data-reveal="up">
+      <div class="eyebrow">La carta</div>
+      <h2 class="section-title">Platos que se leen <em>como un mapa</em> de sabores.</h2>
+      <p class="lede">Selección viva, pensada para compartir. Precios actualizados de temporada.</p>
+    </div>
+
+    <div class="menu-tabs" data-reveal="up">
+      <button class="tab-btn active magnetic" data-cat="tapas"><i class="fa-solid fa-utensils"></i>Tapas &amp; Pinchos</button>
+      <button class="tab-btn magnetic" data-cat="fuertes"><i class="fa-solid fa-drumstick-bite"></i>Platos Fuertes</button>
+      <button class="tab-btn magnetic" data-cat="postres"><i class="fa-solid fa-ice-cream"></i>Postres Caseros</button>
+    </div>
+
+    <div class="menu-grid menu-category active" data-cat="tapas" data-reveal="up">
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Croquetas de morcilla manchega</span><span class="dish-price">7,00€</span></div>
+        <p class="dish-desc">Con alioli de pera. Bechamel densa, fritura crujiente y un toque dulce que redondea el picante de la morcilla.</p>
+        <i class="fa-solid fa-egg dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Mejillones al curry verde tailandés</span><span class="dish-price">9,80€</span></div>
+        <p class="dish-desc">Leche de coco, lemongrass y especias verdes. Un viaje directo al sudeste asiático en una cuchara.</p>
+        <i class="fa-solid fa-shrimp dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Bastones de berenjena en tempura</span><span class="dish-price">7,00€</span></div>
+        <p class="dish-desc">Con salmorejo y miel. Crujiente por fuera, cremosa por dentro, con el dulzor justo de la miel de flores.</p>
+        <i class="fa-solid fa-leaf dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Taco mexicano de pollo</span><span class="dish-price">4,00€</span></div>
+        <p class="dish-desc">Con alioli de chipotle. Tortilla de maíz, pollo braseado y un ahumado picante que engancha.</p>
+        <i class="fa-solid fa-pepper-hot dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Bao de carrilera al PX</span><span class="dish-price">5,50€</span></div>
+        <p class="dish-desc">Carrilera glaseada en Pedro Ximénez sobre pan bao al vapor. Melosa, dulce y profunda.</p>
+        <i class="fa-solid fa-bowl-rice dish-icon"></i>
+      </div>
+    </div>
+
+    <div class="menu-grid menu-category" data-cat="fuertes">
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Cachopo Asturiano al Cabrales</span><span class="dish-price">19,00€</span></div>
+        <p class="dish-desc">Con papas rotas. Ternera empanada rellena de jamón y queso, gratinada con Cabrales.</p>
+        <i class="fa-solid fa-drumstick-bite dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Huevos Rotos cremosos</span><span class="dish-price">10,50€</span></div>
+        <p class="dish-desc">Con setas silvestres y trufa. Yema líquida, patata confitada y aroma a bosque.</p>
+        <i class="fa-solid fa-egg dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Tataki de atún rojo</span><span class="dish-price">14,00€</span></div>
+        <p class="dish-desc">Con aliño de sésamo y guacamole. Marcado al punto justo, textura sedosa.</p>
+        <i class="fa-solid fa-fish dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Lingotes de carrilera crujiente</span><span class="dish-price">16,00€</span></div>
+        <p class="dish-desc">A la reducción de Oporto. Cocción lenta, exterior tostado, interior que se deshace.</p>
+        <i class="fa-solid fa-fire dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Secreto ibérico</span><span class="dish-price">15,80€</span></div>
+        <p class="dish-desc">Con chimichurri casero. A la brasa, jugoso, con la acidez herbal del chimichurri.</p>
+        <i class="fa-solid fa-drumstick-bite dish-icon"></i>
+      </div>
+    </div>
+
+    <div class="menu-grid menu-category" data-cat="postres">
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Torrija caramelizada</span><span class="dish-price">5,50€</span></div>
+        <p class="dish-desc">Con helado de vainilla y crema de Baileys. La torrija de la abuela, elevada.</p>
+        <i class="fa-solid fa-cookie dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Tarta de queso azul</span><span class="dish-price">5,50€</span></div>
+        <p class="dish-desc">Con mermelada de melocotón. Cremosa, intensa, con el contrapunto dulce de la fruta.</p>
+        <i class="fa-solid fa-cheese dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Brownie casero de pistachos</span><span class="dish-price">6,50€</span></div>
+        <p class="dish-desc">Con helado. Denso, intenso en cacao, con el crujiente del pistacho tostado.</p>
+        <i class="fa-solid fa-ice-cream dish-icon"></i>
+      </div>
+      <div class="dish-card magnetic">
+        <div class="shimmer"></div>
+        <div class="dish-top"><span class="dish-name">Coulant de chocolate caliente</span><span class="dish-price">5,50€</span></div>
+        <p class="dish-desc">Corazón líquido de chocolate negro. El clásico que nunca falla.</p>
+        <i class="fa-solid fa-mug-hot dish-icon"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LOCALES / HORARIOS ===================== -->
+<section class="panel" id="locales">
+  <div class="wrap">
+    <div class="section-head" data-reveal="up">
+      <div class="eyebrow">Dónde encontrarnos</div>
+      <h2 class="section-title">Dos direcciones, <em>una misma mesa.</em></h2>
+    </div>
+
+    <div class="loc-grid">
+      <div class="loc-card magnetic" data-reveal="left">
+        <i class="fa-solid fa-location-dot pin"></i>
+        <h3>The Tapa Negra — Zapateros</h3>
+        <p class="addr">C/ Zapateros, 7 — Albacete</p>
+        <p>Nuestra casa madre, en pleno centro histórico.</p>
+      </div>
+      <div class="loc-card magnetic" data-reveal="right">
+        <i class="fa-solid fa-location-dot pin"></i>
+        <h3>The Tapa Negra — Martínez Villena</h3>
+        <p class="addr">C/ Martínez Villena, 15 — Albacete</p>
+        <p>Nuestra segunda barra, misma cocina, otro ambiente.</p>
+      </div>
+    </div>
+
+    <div class="hours-table" data-reveal="up">
+      <div class="hours-row"><span class="day">Lunes</span><span class="time">08:30 – 16:30</span></div>
+      <div class="hours-row"><span class="day">Martes – Viernes</span><span class="time">08:30 – 16:30 &nbsp;/&nbsp; 19:30 – 00:00</span></div>
+      <div class="hours-row"><span class="day">Sábado – Domingo</span><span class="time">11:30 – 16:30 &nbsp;/&nbsp; 19:30 – 00:00</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESERVAS / CONTACTO ===================== -->
+<section class="contact-panel" id="reservas">
+  <div class="wrap">
+    <div class="eyebrow" style="justify-content:center;">Reservas</div>
+    <h2 data-reveal="up">Tu mesa te espera <em style="color:var(--gold);font-style:normal;">esta noche.</em></h2>
+    <p class="lede" data-reveal="up">Llámanos y te guardamos sitio en cualquiera de nuestras dos casas en Albacete.</p>
+    <div class="cta-row" data-reveal="up">
+      <a href="tel:967702497" class="pulse-btn primary magnetic">
+        <span class="pulse-ring"></span><span class="pulse-ring"></span><span class="pulse-ring"></span>
+        <i class="fa-solid fa-phone"></i> Llamar · 967 70 24 97
+      </a>
+      <a href="#locales" class="pulse-btn ghost magnetic">
+        <i class="fa-solid fa-map-location-dot"></i> Ver ubicaciones
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-logo">The Tapa Negra</div>
+      <div class="footer-socials">
+        <a href="#" class="magnetic" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" class="magnetic" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="tel:967702497" class="magnetic" aria-label="Teléfono"><i class="fa-solid fa-phone"></i></a>
+      </div>
+    </div>
+    <p class="footer-note">© 2026 The Tapa Negra · Gastrobar &amp; Cocina de Autor · Albacete · C/ Zapateros, 7 &amp; C/ Martínez Villena, 15</p>
+  </div>
+</footer>
+
+<!-- ===================== FLOATING CTA ===================== -->
+<div class="floating-cta">
+  <a href="tel:967702497" class="fab magnetic" aria-label="Llamar">
+    <span class="pulse-ring"></span><span class="pulse-ring"></span>
+    <i class="fa-solid fa-phone"></i>
+  </a>
+  <a href="#reservas" class="fab secondary magnetic" aria-label="Reservar">
+    <i class="fa-solid fa-calendar-check"></i>
+  </a>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+/* ============================================================
+   1. CUSTOM CURSOR
+============================================================ */
+(function(){
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  if(window.matchMedia('(hover:none)').matches) return;
+
+  let mx=innerWidth/2, my=innerHeight/2, rx=mx, ry=my;
+
+  window.addEventListener('mousemove', e=>{
+    mx = e.clientX; my = e.clientY;
+    gsap.to(dot,{x:mx,y:my,duration:0.05,overwrite:true});
+  });
+
+  gsap.ticker.add(()=>{
+    rx += (mx-rx)*0.16;
+    ry += (my-ry)*0.16;
+    gsap.set(ring,{x:rx,y:ry});
+  });
+
+  document.querySelectorAll('.magnetic, a, button').forEach(el=>{
+    el.addEventListener('mouseenter', ()=>{
+      ring.classList.add(el.classList.contains('magnetic')?'grow-lg':'grow');
+    });
+    el.addEventListener('mouseleave', ()=>{
+      ring.classList.remove('grow','grow-lg');
+    });
+  });
+
+  /* magnetic pull */
+  document.querySelectorAll('.magnetic').forEach(el=>{
+    el.addEventListener('mousemove', e=>{
+      const r = el.getBoundingClientRect();
+      const relX = e.clientX - r.left - r.width/2;
+      const relY = e.clientY - r.top - r.height/2;
+      gsap.to(el,{x:relX*0.28, y:relY*0.28, duration:0.4, ease:'power2.out'});
+    });
+    el.addEventListener('mouseleave', ()=>{
+      gsap.to(el,{x:0,y:0,duration:0.5,ease:'elastic.out(1,0.4)'});
+    });
+  });
+})();
+
+/* ============================================================
+   2. THREE.JS HERO CANVAS — PARTICULAS DORADAS FLOTANTES
+============================================================ */
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 100);
+  camera.position.z = 9;
+
+  // Particle field
+  const COUNT = 900;
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(COUNT*3);
+  const scales = new Float32Array(COUNT);
+  for(let i=0;i<COUNT;i++){
+    positions[i*3]   = (Math.random()-0.5)*22;
+    positions[i*3+1] = (Math.random()-0.5)*14;
+    positions[i*3+2] = (Math.random()-0.5)*14;
+    scales[i] = Math.random();
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('scale', new THREE.BufferAttribute(scales,1));
+
+  const vertexShader = `
+    attribute float scale;
+    varying float vScale;
+    void main(){
+      vScale = scale;
+      vec4 mvPosition = modelViewMatrix * vec4(position,1.0);
+      gl_PointSize = (1.6 + scale*2.6) * (300.0/-mvPosition.z);
+      gl_Position = projectionMatrix * mvPosition;
+    }
+  `;
+  const fragmentShader = `
+    varying float vScale;
+    void main(){
+      float d = length(gl_PointCoord - vec2(0.5));
+      if(d > 0.5) discard;
+      float alpha = smoothstep(0.5, 0.0, d);
+      vec3 gold = mix(vec3(1.0,0.42,0.0), vec3(0.96,0.65,0.14), vScale);
+      gl_FragColor = vec4(gold, alpha * (0.35 + vScale*0.5));
+    }
+  `;
+  const mat = new THREE.ShaderMaterial({
+    vertexShader, fragmentShader,
+    transparent:true, depthWrite:false,
+    blending:THREE.AdditiveBlending
+  });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  // Floating golden geometry — icosahedron cluster
+  const group = new THREE.Group();
+  const icoGeo = new THREE.IcosahedronGeometry(1.6, 0);
+  const icoMat = new THREE.MeshBasicMaterial({color:0xF5A623, wireframe:true, transparent:true, opacity:0.35});
+  const ico = new THREE.Mesh(icoGeo, icoMat);
+  group.add(ico);
+
+  const torusGeo = new THREE.TorusGeometry(2.6, 0.012, 16, 100);
+  const torusMat = new THREE.MeshBasicMaterial({color:0xFF6B00, transparent:true, opacity:0.5});
+  const torus = new THREE.Mesh(torusGeo, torusMat);
+  torus.rotation.x = Math.PI/2.4;
+  group.add(torus);
+
+  const torus2 = new THREE.Mesh(torusGeo.clone(), new THREE.MeshBasicMaterial({color:0xF5A623, transparent:true, opacity:0.28}));
+  torus2.rotation.x = Math.PI/1.6;
+  torus2.scale.setScalar(1.25);
+  group.add(torus2);
+
+  scene.add(group);
+
+  let targetRotX=0, targetRotY=0;
+  let mouseX=0, mouseY=0;
+
+  function onPointer(x,y){
+    mouseX = (x/innerWidth)*2 - 1;
+    mouseY = -(y/innerHeight)*2 + 1;
+  }
+  window.addEventListener('mousemove', e=> onPointer(e.clientX, e.clientY));
+  window.addEventListener('touchmove', e=>{
+    if(e.touches[0]) onPointer(e.touches[0].clientX, e.touches[0].clientY);
+  },{passive:true});
+
+  function resize(){
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+
+  const clock = new THREE.Clock();
+  function animate(){
+    const t = clock.getElapsedTime();
+
+    targetRotX += (mouseY*0.6 - targetRotX) * 0.04;
+    targetRotY += (mouseX*0.6 - targetRotY) * 0.04;
+
+    group.rotation.x = targetRotX + t*0.05;
+    group.rotation.y = targetRotY + t*0.08;
+    points.rotation.y = t*0.015 + targetRotY*0.3;
+    points.rotation.x = targetRotX*0.3;
+
+    camera.position.x += (mouseX*0.8 - camera.position.x)*0.02;
+    camera.position.y += (mouseY*0.5 - camera.position.y)*0.02;
+    camera.lookAt(scene.position);
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ============================================================
+   3. TITULAR CINÉTICO — REVELADO LETRA POR LETRA
+============================================================ */
+(function(){
+  const words = document.querySelectorAll('#heroTitle .word');
+  words.forEach(word=>{
+    const text = word.textContent;
+    word.textContent = '';
+    if(word.classList.contains('accent-word')) word.classList.add('accent');
+    [...text].forEach(ch=>{
+      const span = document.createElement('span');
+      span.className = 'char';
+      span.textContent = ch;
+      word.appendChild(span);
+    });
+  });
+
+  const tl = gsap.timeline({defaults:{ease:'power4.out'}, delay:0.3});
+  tl.to('#heroTitle .char', {
+      y:0, opacity:1,
+      duration:1.1,
+      stagger:0.028
+    })
+    .to('#heroSub', {opacity:1, y:0, duration:0.9}, '-=0.6')
+    .fromTo('#heroSub', {y:20}, {y:0, duration:0.9}, '<')
+    .to('#heroBadges', {opacity:1, y:0, duration:0.9}, '-=0.5')
+    .fromTo('#heroBadges', {y:20}, {y:0, duration:0.9}, '<')
+    .to('#scrollCue', {opacity:1, duration:0.8}, '-=0.4');
+})();
+
+/* ============================================================
+   4. HEADER SCROLL STATE
+============================================================ */
+(function(){
+  const header = document.getElementById('siteHeader');
+  ScrollTrigger.create({
+    start: 60,
+    end: 99999,
+    onUpdate: self=>{
+      header.classList.toggle('scrolled', self.scroll() > 60);
+    }
+  });
+
+  document.querySelectorAll('.nav-link').forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      gsap.to(window, {duration:1.1, ease:'power3.inOut', scrollTo:{y:a.getAttribute('href'), offsetY:70}});
+    });
+  });
+})();
+
+/* ============================================================
+   5. SCROLLTRIGGER REVEALS — 3D TILT + PARALLELEPIPEDOS
+============================================================ */
+(function(){
+  const dirs = {
+    up:    {y:70, x:0, rotX:8},
+    left:  {y:20, x:-70, rotY:-10},
+    right: {y:20, x:70, rotY:10}
+  };
+
+  document.querySelectorAll('[data-reveal]').forEach(el=>{
+    const d = dirs[el.dataset.reveal] || dirs.up;
+    gsap.set(el, {
+      opacity:0,
+      x:d.x||0, y:d.y||0,
+      rotateX:d.rotX||0, rotateY:d.rotY||0,
+      transformPerspective:900,
+      transformOrigin:'center'
+    });
+    ScrollTrigger.create({
+      trigger:el,
+      start:'top 85%',
+      onEnter:()=>{
+        gsap.to(el,{
+          opacity:1, x:0, y:0, rotateX:0, rotateY:0,
+          duration:1.1, ease:'power3.out'
+        });
+      },
+      once:true
+    });
+  });
+
+  // Light sweep panels between sections
+  gsap.utils.toArray('.panel, .contact-panel').forEach(sec=>{
+    ScrollTrigger.create({
+      trigger:sec,
+      start:'top 90%',
+      end:'bottom top',
+      onEnter:()=>{
+        gsap.fromTo(sec,{filter:'brightness(0.7)'},{filter:'brightness(1)', duration:1.2, ease:'power2.out'});
+      }
+    });
+  });
+
+  // Dish card 3D tilt reveal (stagger within grid)
+  document.querySelectorAll('.menu-grid').forEach(grid=>{
+    const cards = grid.querySelectorAll('.dish-card');
+    gsap.set(cards, {opacity:0, y:60, rotateX:10, transformPerspective:800});
+    ScrollTrigger.create({
+      trigger:grid,
+      start:'top 80%',
+      onEnter:()=>{
+        gsap.to(cards, {
+          opacity:1, y:0, rotateX:0,
+          duration:0.9, stagger:0.08, ease:'power3.out'
+        });
+      },
+      once:true
+    });
+  });
+})();
+
+/* ============================================================
+   6. DISH CARD 3D HOVER TILT
+============================================================ */
+(function(){
+  document.querySelectorAll('.dish-card').forEach(card=>{
+    card.addEventListener('mousemove', e=>{
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left)/r.width - 0.5;
+      const py = (e.clientY - r.top)/r.height - 0.5;
+      gsap.to(card, {
+        rotateY: px*10,
+        rotateX: -py*10,
+        duration:0.4, ease:'power2.out',
+        transformPerspective:700
+      });
+    });
+    card.addEventListener('mouseleave', ()=>{
+      gsap.to(card, {rotateX:0, rotateY:0, duration:0.6, ease:'power3.out'});
+    });
+  });
+})();
+
+/* ============================================================
+   7. MENU TABS
+============================================================ */
+(function(){
+  const tabs = document.querySelectorAll('.tab-btn');
+  const cats = document.querySelectorAll('.menu-category');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      if(tab.classList.contains('active')) return;
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.cat;
+      cats.forEach(cat=>{
+        if(cat.dataset.cat === target){
+          cat.classList.add('active');
+          gsap.fromTo(cat.querySelectorAll('.dish-card'),
+            {opacity:0, y:34, rotateX:8},
+            {opacity:1, y:0, rotateX:0, duration:0.7, stagger:0.06, ease:'power3.out'}
+          );
+        } else {
+          cat.classList.remove('active');
+        }
+      });
+    });
+  });
+})();
+
+/* ============================================================
+   8. MARQUEE PAUSE ON HOVER
+============================================================ */
+document.querySelector('.marquee-track')?.addEventListener('mouseenter', function(){
+  this.style.animationPlayState = 'paused';
+});
+document.querySelector('.marquee-track')?.addEventListener('mouseleave', function(){
+  this.style.animationPlayState = 'running';
+});
+
+/* Reduced motion respect */
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.querySelectorAll('.char').forEach(c=>{c.style.transform='none';c.style.opacity=1;});
+}
+</script>
+</body>
+</html>
